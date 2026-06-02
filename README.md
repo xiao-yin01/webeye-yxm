@@ -27,8 +27,7 @@
 ## 快速开始
 
 ```bash
-# 1. 克隆仓库
-git clone https://github.com/your-username/repo-doctor.git
+# 1. 进入项目目录
 cd repo-doctor
 
 # 2. 安装依赖

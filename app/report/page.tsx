@@ -126,12 +126,19 @@ function formatDate(iso: string): string {
   });
 }
 
-function friendlyError(raw: string): string {
-  if (raw.includes("请输入有效") || raw.includes("格式")) return raw;
-  if (raw.includes("未找到") || raw.includes("not found")) return "未找到该仓库，请检查地址是否正确";
-  if (raw.includes("rate") || raw.includes("频繁")) return "请求过于频繁，请稍后再试";
-  if (raw.includes("缺少")) return raw;
-  return "分析失败，请检查网络或稍后重试";
+function friendlyError(raw: string): { title: string; detail: string } {
+  if (raw.includes("请输入有效") || raw.includes("格式"))
+    return { title: raw, detail: "" };
+  if (raw.includes("未找到") || raw.includes("not found"))
+    return { title: "未找到该仓库", detail: "请检查仓库地址是否正确，或该仓库是否为公开仓库" };
+  if (raw.includes("rate") || raw.includes("频繁"))
+    return {
+      title: "GitHub API 请求次数已达上限",
+      detail: "未认证请求限制为 60 次/小时，请稍后再试，或配置 GITHUB_TOKEN 环境变量提升至 5000 次/小时",
+    };
+  if (raw.includes("缺少"))
+    return { title: raw, detail: "" };
+  return { title: "分析失败", detail: "请检查网络连接或稍后重试" };
 }
 
 const GRADE_COLORS: Record<Grade, string> = {
@@ -166,15 +173,29 @@ const DIMENSION_KEYS = [
 
 // ── Loading Spinner ────────────────────────────────────────────────────────
 
-function LoadingSpinner() {
+function Header() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="border-b border-gray-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-3">
+    <header className="border-b border-gray-800">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
           <Heart className="w-6 h-6 text-emerald-400" />
           <span className="text-xl font-bold tracking-tight">Repo Doctor</span>
         </div>
-      </header>
+        <Link
+          href="/"
+          className="text-sm text-gray-400 hover:text-gray-200 transition-colors"
+        >
+          ← 返回首页
+        </Link>
+      </div>
+    </header>
+  );
+}
+
+function LoadingSpinner() {
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header />
       <main className="flex-1 flex items-center justify-center px-4">
         <div className="flex flex-col items-center gap-4">
           <div className="relative w-12 h-12">
@@ -194,12 +215,7 @@ function Skeleton() {
   const pulse = "animate-pulse bg-gray-800 rounded";
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="border-b border-gray-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-3">
-          <Heart className="w-6 h-6 text-emerald-400" />
-          <span className="text-xl font-bold tracking-tight">Repo Doctor</span>
-        </div>
-      </header>
+      <Header />
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 space-y-6 sm:space-y-8">
         <div className="rounded-2xl border border-gray-800 bg-gray-900 p-5 sm:p-8 space-y-4">
           <div className={`${pulse} h-8 sm:h-10 w-48 sm:w-64`} />
@@ -229,19 +245,15 @@ function Skeleton() {
 // ── Error State ────────────────────────────────────────────────────────────
 
 function ErrorState({ message }: { message: string }) {
+  const err = friendlyError(message);
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="border-b border-gray-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-3">
-          <Heart className="w-6 h-6 text-emerald-400" />
-          <span className="text-xl font-bold tracking-tight">Repo Doctor</span>
-        </div>
-      </header>
+      <Header />
       <main className="flex-1 flex items-center justify-center px-4">
         <div className="text-center space-y-4 max-w-md">
           <AlertCircle className="w-16 h-16 text-red-400 mx-auto" />
-          <h2 className="text-2xl font-bold">分析失败</h2>
-          <p className="text-gray-400">{friendlyError(message)}</p>
+          <h2 className="text-2xl font-bold">{err.title}</h2>
+          {err.detail && <p className="text-gray-400 text-sm">{err.detail}</p>}
           <Link
             href="/"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 transition-colors"
@@ -413,12 +425,7 @@ function ReportContent() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="border-b border-gray-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-3">
-          <Heart className="w-6 h-6 text-emerald-400" />
-          <span className="text-xl font-bold tracking-tight">Repo Doctor</span>
-        </div>
-      </header>
+      <Header />
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 space-y-6 sm:space-y-8">
         {/* ── Section 1: Overview ──────────────────────────────────────── */}
@@ -746,16 +753,6 @@ function ReportContent() {
           )}
         </section>
 
-        {/* ── Section 6: Back ──────────────────────────────────────────── */}
-        <div className="flex justify-center pb-6 sm:pb-8">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            返回首页
-          </Link>
-        </div>
       </main>
     </div>
   );

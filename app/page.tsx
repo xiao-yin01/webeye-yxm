@@ -3,12 +3,10 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Activity,
-  GitFork,
   Star,
-  Bug,
-  Shield,
+  Activity,
   Clock,
+  Users,
   Search,
   ArrowRight,
   Heart,
@@ -19,32 +17,17 @@ const features = [
   {
     icon: Star,
     title: "Star & Fork 分析",
-    desc: "统计 Star/Fork 数量及增长趋势",
-  },
-  {
-    icon: Bug,
-    title: "Issue 健康度",
-    desc: "分析 Open/Close 比例与响应速度",
-  },
-  {
-    icon: Shield,
-    title: "安全指标",
-    desc: "检查依赖漏洞与安全策略配置",
+    desc: "统计 Star/Fork 数量，语言分布饼图可视化",
   },
   {
     icon: Clock,
-    title: "活跃度评估",
-    desc: "提交频率、PR 合并速度与维护状态",
+    title: "维护活跃度",
+    desc: "基于最近推送时间评估项目维护状态",
   },
   {
-    icon: Activity,
-    title: "代码质量",
-    desc: "CI/CD 配置、测试覆盖率与文档完整度",
-  },
-  {
-    icon: GitFork,
-    title: "社区健康",
-    desc: "贡献者分布、Issue 响应与社区活跃度",
+    icon: Users,
+    title: "社区参与度",
+    desc: "贡献者数量、Open Issues 与社区健康评估",
   },
 ];
 
@@ -56,9 +39,7 @@ const shortcuts = [
 
 function parseRepoFromUrl(input: string): string | null {
   const trimmed = input.trim();
-  // Already owner/repo format
   if (/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(trimmed)) return trimmed;
-  // Full GitHub URL
   try {
     const url = new URL(trimmed);
     const host = url.hostname.replace(/^www\./, "").toLowerCase();
@@ -77,7 +58,8 @@ export default function Home() {
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    navigateTo(url);
+    const repo = parseRepoFromUrl(url);
+    if (repo) router.push(`/report?repo=${repo}`);
   }
 
   function navigateTo(input: string) {
@@ -106,8 +88,7 @@ export default function Home() {
             给你的仓库做个<br className="hidden sm:block" />全面体检
           </h1>
           <p className="text-gray-400 text-base sm:text-lg mb-8 sm:mb-10 max-w-xl mx-auto">
-            输入任意公开 GitHub 仓库 URL，一键分析 Star 趋势、Issue
-            健康度、代码质量、安全指标等关键维度，生成可视化体检报告。
+            输入公开 GitHub 仓库地址，一键生成可视化体检报告，涵盖社区热度、维护状态、生态影响等维度。
           </p>
 
           {/* Input form */}
@@ -152,14 +133,14 @@ export default function Home() {
         </div>
 
         {/* Features */}
-        <div className="max-w-6xl mx-auto w-full pb-20 sm:pb-24">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="max-w-3xl mx-auto w-full pb-20 sm:pb-24">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {features.map((f) => (
               <div
                 key={f.title}
                 className="p-5 rounded-xl border border-gray-800 bg-gray-900/50 hover:border-gray-700 transition-colors"
               >
-                <f.icon className="w-8 h-8 text-emerald-400 mb-3" />
+                <f.icon className="w-7 h-7 text-emerald-400 mb-3" />
                 <h3 className="font-semibold mb-1">{f.title}</h3>
                 <p className="text-sm text-gray-400">{f.desc}</p>
               </div>
